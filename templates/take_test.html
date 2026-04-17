@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genuine Skills Assessment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .question-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+        .question-text {
+            font-size: 1.1rem;
+            color: #f8fafc;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        .option-label {
+            display: block;
+            background: rgba(0,0,0,0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+        .option-label:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        .option-label input {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">CareerAI</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            {% if session.get('logged_in') %}
+            <li><a href="/logout">Logout</a></li>
+            {% else %}
+            <li><a href="/login">Login</a></li>
+            <li><a href="/register">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="container text-center">
+        <h1 class="page-title animate-slide-up">Genuine Skills Assessment</h1>
+        <p class="mb-3 animate-slide-up delay-1" style="color: var(--text-muted); font-size: 1.1rem;">
+            Answer the 15 questions carefully. <br>
+            <span style="font-size: 0.9rem;">(5 Easy, 5 Medium, 5 Hard)</span>
+        </p>
+
+        <form action="/submit_test" method="POST" class="animate-slide-up delay-2" style="max-width: 800px; margin: 0 auto;">
+            {% for q in questions %}
+            <div class="question-card">
+                <div class="question-text">{{ loop.index }}. {{ q.q }}</div>
+                {% for opt in q.options %}
+                <label class="option-label">
+                    <input type="radio" name="{{ q.id }}" value="{{ opt }}" required>
+                    {{ opt }}
+                </label>
+                {% endfor %}
+            </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn mb-3" style="width: 100%; font-size: 1.2rem; padding: 1rem;">Submit Assessment</button>
+        </form>
+    </div>
+</body>
+</html>

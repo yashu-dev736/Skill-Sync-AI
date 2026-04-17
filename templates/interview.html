@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mock Interviews</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            /* Keep original app background but center the modal */
+            justify-content: center;
+            align-items: center;
+            font-family: 'Inter', sans-serif; /* giving it the exact look */
+        }
+        
+        .navbar { /* slightly adjust navbar for this page */
+            position: absolute; width: 100%; top:0;
+        }
+
+        .interview-modal {
+            background-color: #ffffff;
+            color: #333333;
+            width: 100%;
+            max-width: 550px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            margin-top: 100px; /* offset navbar */
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-left img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .report-link {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: #64748b;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .report-link:hover { color: #3b82f6; }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .close-btn:hover { color: #333; }
+
+        .modal-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .info-box {
+            background-color: #f8fafc;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 16px;
+        }
+
+        .info-box p {
+            font-size: 0.85rem;
+            color: #475569;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .lang-select {
+            padding: 6px 12px;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            background: white;
+            color: #3b82f6;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .avatars-container {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 32px;
+            margin-bottom: 24px;
+        }
+
+        .avatar-box {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .av-img-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            padding: 4px;
+        }
+
+        .av-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .pulsing-dot {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            width: 12px;
+            height: 12px;
+            background-color: #e2e8f0;
+            border: 2px solid white;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(226, 232, 240, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(226, 232, 240, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(226, 232, 240, 0); }
+        }
+
+        .av-badge {
+            position: absolute;
+            bottom: -12px;
+            padding: 4px 16px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .sam-badge { background-color: #3b82f6; }
+        .you-badge { background-color: #3b82f6; }
+
+        .listen-btn {
+            background: white;
+            border: 1px solid #bfdbfe;
+            color: #94a3b8;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 24px;
+        }
+
+        .listen-btn:hover { background-color: #f8fafc; color: #3b82f6; }
+        .listen-btn svg { width: 16px; height: 16px; fill: #bfdbfe; }
+        .listen-btn:hover svg { fill: #3b82f6; }
+
+        .mic-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: #f0f7ff;
+            border: 1px solid #bfdbfe;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 16px;
+        }
+
+        .mic-btn:hover {
+            background-color: #e0f2fe;
+            transform: scale(1.05);
+        }
+
+        .mic-btn svg {
+            width: 20px;
+            height: 20px;
+            color: #3b82f6;
+        }
+
+        .status-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        .modal-footer {
+            background-color: #f8fafc;
+            padding: 16px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #64748b;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .modal-footer a {
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .modal-footer a:hover { text-decoration: underline; }
+
+        /* Hide background elements to focus on modal */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.8);
+            z-index: 0;
+        }
+        .container { position: relative; z-index: 10; display:flex; justify-content:center;}
+        .navbar { z-index: 20; background: transparent; border-bottom: none;}
+    </style>
+</head>
+<body>
+        <nav class="navbar">
+        <a href="/" class="logo">CareerAI</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            {% if session.get('logged_in') %}
+            <li><a href="/logout">Logout</a></li>
+            {% else %}
+            <li><a href="/login">Login</a></li>
+            <li><a href="/register">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="container text-center">
+        <div class="interview-modal animate-slide-up">
+            <div class="modal-header">
+                <div class="header-left">
+                    <img src="https://i.pravatar.cc/150?img=11" alt="Sam">
+                    <span class="modal-title">Ask Doubt</span>
+                </div>
+                <div class="header-right">
+                    <a href="#" class="report-link">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        Report Issue
+                    </a>
+                    <button class="close-btn" onclick="window.location.href='/'">&times;</button>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <div class="info-box">
+                    <p>Please communicate with Sam verbally. Sam will respond in the selected language.</p>
+                    <select class="lang-select" id="lang-select">
+                        <option value="en-US">English</option>
+                        <option value="hi-IN">Hindi (हिंदी)</option>
+                        <option value="te-IN">Telugu (తెలుగు)</option>
+                    </select>
+                </div>
+
+                <div class="avatars-container">
+                    <div class="avatar-box">
+                        <div class="av-img-wrapper">
+                            <img src="https://i.pravatar.cc/150?img=11" alt="Sam">
+                            <div class="pulsing-dot"></div>
+                        </div>
+                        <div class="av-badge sam-badge">SAM</div>
+                    </div>
+                    <div class="avatar-box">
+                        <div class="av-img-wrapper" style="box-shadow: 0 0 15px rgba(0,0,0,0.2);">
+                            <img src="https://i.pravatar.cc/150?img=33" alt="You">
+                        </div>
+                        <div class="av-badge you-badge">You</div>
+                    </div>
+                </div>
+
+                <button class="listen-btn">
+                    <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Listen Again
+                </button>
+
+                <div class="mic-container">
+                    <button class="mic-btn" onclick="toggleMic(this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
+                    </button>
+                </div>
+
+                <p class="status-text" id="status-text">Preparing the best answer to your query...</p>
+            </div>
+
+            <div class="modal-footer">
+                Facing any issue? Please feel free to <a href="#">Create Discussion</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const statusText = document.getElementById('status-text');
+        const langSelect = document.getElementById('lang-select');
+        let currentQuestionIndex = 0;
+        let isInterviewActive = false;
+        
+        // Setup Speech Synthesis for AI (Sam)
+        const synth = window.speechSynthesis;
+        function speak(text, callback) {
+            if (synth.speaking) {
+                console.error('speechSynthesis.speaking');
+                return;
+            }
+            const utterThis = new SpeechSynthesisUtterance(text);
+            utterThis.lang = langSelect.value;
+            utterThis.onend = function (event) {
+                if (callback) callback();
+            };
+            utterThis.onerror = function (event) {
+                console.error('SpeechSynthesisUtterance.onerror');
+            };
+            synth.speak(utterThis);
+        }
+
+        // Setup Speech Recognition for User
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let fullTranscript = "";
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = true; // Keeps listening even during pauses
+            recognition.lang = 'en-US';
+            recognition.interimResults = true; // Shows text as you speak
+            recognition.maxAlternatives = 1;
+
+            recognition.onresult = function(event) {
+                let interimTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        fullTranscript += event.results[i][0].transcript + " ";
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+                statusText.innerText = "You: " + fullTranscript + interimTranscript;
+            };
+
+            recognition.onerror = function(event) {
+                if (event.error !== 'no-speech') {
+                    statusText.innerText = "Error occurred in recognition. Please try opening in Chrome.";
+                    setMicState(false);
+                }
+            };
+        } else {
+            statusText.innerText = "Speech Recognition API not supported in this browser. Use Chrome/Edge.";
+        }
+
+        function setMicState(isListening, btn = document.querySelector('.mic-btn')) {
+            if (isListening) {
+                btn.classList.add('listening');
+                btn.style.backgroundColor = '#fee2e2';
+                btn.style.borderColor = '#fca5a5';
+                btn.querySelector('svg').style.color = '#ef4444';
+                statusText.innerText = "Listening... (Click Mic when done)";
+            } else {
+                btn.classList.remove('listening');
+                btn.style.backgroundColor = '#f0f7ff';
+                btn.style.borderColor = '#bfdbfe';
+                btn.querySelector('svg').style.color = '#3b82f6';
+            }
+        }
+
+        function fetchNextQuestion() {
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    question_index: currentQuestionIndex,
+                    lang: langSelect.value
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                statusText.innerText = "Sam: " + data.reply;
+                speak(data.reply, () => {
+                    if (data.next_index !== -1) {
+                        statusText.innerText = "Your turn! Click the microphone to answer.";
+                    }
+                });
+                currentQuestionIndex = data.next_index;
+            })
+            .catch(err => {
+                statusText.innerText = "Connection error. Please try again.";
+            });
+        }
+
+        function toggleMic(btn) {
+            if (!recognition) return alert("Speech recognition not supported in this browser. Please use Chrome/Edge.");
+            
+            if (!isInterviewActive) {
+                // First click acts to start the interview
+                isInterviewActive = true;
+                statusText.innerText = "Connecting to Sam...";
+                fetchNextQuestion();
+                return;
+            }
+
+            if (currentQuestionIndex === -1) {
+                statusText.innerText = "The interview has ended.";
+                return;
+            }
+
+            const isListening = btn.classList.contains('listening');
+            
+            if (isListening) {
+                // User is done answering
+                recognition.stop();
+                setMicState(false, btn);
+                statusText.innerText = "Analyzing your response...";
+                // ONLY fetch next question after user manually stops the mic
+                fetchNextQuestion();
+            } else {
+                try {
+                    fullTranscript = ""; // reset for new answer
+                    recognition.lang = langSelect.value;
+                    recognition.start();
+                    setMicState(true, btn);
+                } catch(e) {
+                    console.error("Recognition already started");
+                }
+            }
+        }
+        
+        // Make "Listen Again" start the interview if not started
+        document.querySelector('.listen-btn').addEventListener('click', () => {
+            if (!isInterviewActive) {
+                isInterviewActive = true;
+                statusText.innerText = "Starting interview...";
+                fetchNextQuestion();
+            } else {
+                statusText.innerText = "Please answer the current question or check console.";
+            }
+        });
+    </script>
+</body>
+</html>

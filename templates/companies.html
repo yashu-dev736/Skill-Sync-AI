@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MNC Requirements</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .company-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 1rem;
+        }
+        .company-logo {
+            height: 40px;
+            width: 40px;
+            object-fit: contain;
+            background: white;
+            border-radius: 8px;
+            padding: 5px;
+        }
+        .role-text {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+        <nav class="navbar">
+        <a href="/" class="logo">CareerAI</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            {% if session.get('logged_in') %}
+            <li><a href="/logout">Logout</a></li>
+            {% else %}
+            <li><a href="/login">Login</a></li>
+            <li><a href="/register">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="container text-center">
+        <h1 class="page-title animate-slide-up">Company Requirements</h1>
+        <p class="mb-3 animate-slide-up delay-1" style="color: var(--text-muted); font-size: 1.2rem;">
+            Explore what top MNCs are looking for and see how your skills align.
+            <br>
+            <span style="font-size: 0.9rem; margin-top: 10px; display: inline-block;">
+                <span class="tag success" style="transform: none; animation: none;">Skill Matched</span>
+                <span class="tag danger" style="transform: none; animation: none;">Skill Missing</span>
+            </span>
+        </p>
+
+        <div class="grid animate-slide-up delay-2">
+            {% for company in companies %}
+            <div class="card" style="text-align: left;">
+                <div class="company-header">
+                    <img src="{{ company.logo }}" alt="{{ company.name }}" class="company-logo">
+                    <h3 class="card-title" style="margin: 0; color: white;">{{ company.name }}</h3>
+                </div>
+                <div class="role-text">{{ company.role }}</div>
+                <p class="mb-2" style="color: var(--text-muted); font-size: 0.95rem;">
+                    {{ company.description }}
+                </p>
+                <h4 style="color: white; margin-bottom: 0.5rem;">Core Tech Stack:</h4>
+                <div class="tags-container mb-2">
+                    {% for skill in company.tech_stack %}
+                        {% set lower_skill = skill|lower %}
+                        {% if lower_skill in your_skills %}
+                            <span class="tag success">{{ skill }}</span>
+                        {% else %}
+                            <span class="tag danger">{{ skill }}</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div style="background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 8px; padding: 15px; margin-top: 15px;">
+                    <h4 style="color: var(--warning); margin-bottom: 0.3rem;">Current Project Focus</h4>
+                    <p style="color: white; font-weight: 500; font-size: 0.95rem; margin-bottom: 0.2rem;">{{ company.current_project }}</p>
+                    <p class="mb-1" style="color: var(--text-muted); font-size: 0.85rem;">
+                        {{ company.project_description }}
+                    </p>
+                    <div class="tags-container">
+                        {% for p_skill in company.project_tech_stack %}
+                            {% set lower_p_skill = p_skill|lower %}
+                            {% if lower_p_skill in your_skills %}
+                                <span class="tag success">{{ p_skill }}</span>
+                            {% else %}
+                                <span class="tag danger">{{ p_skill }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

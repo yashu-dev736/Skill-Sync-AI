@@ -1,0 +1,76 @@
+python
+java
+c++
+c#
+javascript
+html
+css
+typescript
+react
+angular
+vue
+node.js
+express
+django
+flask
+spring boot
+sql
+mysql
+postgresql
+mongodb
+aws
+azure
+gcp
+docker
+kubernetes
+git
+linux
+bash
+machine learning
+deep learning
+artificial intelligence
+data analysis
+data science
+pandas
+numpy
+scikit-learn
+tensorflow
+pytorch
+nlp
+computer vision
+agile
+scrum
+communication
+leadership
+teamwork
+problem solving
+critical thinking
+statistics
+mathematics
+rest api
+graphql
+redis
+kafka
+elasticsearch
+cybersecurity
+penetration testing
+devops
+ci/cd
+jenkins
+github actions
+terraform
+ansible
+system design
+algorithms
+data structures
+oop
+test driven development
+unit testing
+ui/ux
+figma
+cloud
+databases
+api
+excel
+tableau
+deployment

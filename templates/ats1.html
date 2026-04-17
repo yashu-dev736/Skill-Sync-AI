@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS Score</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+        <nav class="navbar">
+        <a href="/" class="logo">CareerAI</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            {% if session.get('logged_in') %}
+            <li><a href="/logout">Logout</a></li>
+            {% else %}
+            <li><a href="/login">Login</a></li>
+            <li><a href="/register">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="text-center mb-3">
+            <h1 class="page-title animate-slide-up">ATS Score Checker</h1>
+            <p class="animate-slide-up delay-1" style="color: var(--text-muted);">Compatibility with standard Applicant Tracking Systems</p>
+        </div>
+        
+        <!-- Resume Upload Option explicitly for ATS page -->
+        <div class="card mb-3 animate-slide-up delay-1" style="max-width: 600px; margin-left: auto; margin-right: auto; text-align: center; padding: 1.5rem;">
+             <form action="/" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                <input type="file" name="resume" accept=".pdf,.txt" required style="max-width: 100%; border: 1px solid rgba(255,255,255,0.2); padding: 0.5rem; border-radius: 0.5rem; color: var(--text-muted);">
+                <button type="submit" class="btn" style="padding: 0.5rem 1.5rem; font-size: 1rem;">Upload & Calculate ATS Score</button>
+             </form>
+        </div>
+
+        <div class="card animate-slide-up delay-2 mb-3" style="text-align: center; max-width: 800px; margin-left: auto; margin-right: auto;">
+            <h3>Simulation Result</h3>
+            <div class="score-text mt-2"><span id="score-counter">0</span>%</div>
+            
+            <div class="progress-wrapper">
+                <div class="progress-container">
+                    <div class="progress-bar" id="score-bar" data-score="{{ score }}"></div>
+                </div>
+            </div>
+            <p class="mt-2" style="color: var(--text-muted);">Based on broad industry baseline requirements.</p>
+        </div>
+
+        <div class="grid">
+            <div class="card animate-slide-up delay-3">
+                <h3 class="card-title">Skills Found</h3>
+                <div class="tags-container">
+                    {% for skill in found_skills %}
+                        <span class="tag success">{{ skill }}</span>
+                    {% endfor %}
+                    {% if not found_skills %}
+                        <p style="color: var(--text-muted);">No matching skills found.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card animate-slide-up delay-4">
+                <h3 class="card-title" style="color: var(--danger);">Missing Core Skills</h3>
+                <div class="tags-container">
+                    {% for skill in missing_skills %}
+                        <span class="tag danger">{{ skill }}</span>
+                    {% endfor %}
+                    {% if not missing_skills %}
+                        <p style="color: var(--text-muted);">You have all core skills!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = () => {
+            const bar = document.getElementById('score-bar');
+            const finalScore = parseInt(bar.getAttribute('data-score'), 10) || 0;
+            const counter = document.getElementById('score-counter');
+            
+            setTimeout(() => {
+                bar.style.width = finalScore + '%';
+            }, 500);
+
+            let currentScore = 0;
+            if(finalScore > 0) {
+                const step = finalScore / 40;
+                const timer = setInterval(() => {
+                    currentScore += step;
+                    if(currentScore >= finalScore) {
+                        currentScore = finalScore;
+                        clearInterval(timer);
+                    }
+                    counter.innerText = Math.floor(currentScore);
+                }, 50);
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - CareerAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+        <nav class="navbar">
+        <a href="/" class="logo">CareerAI</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            {% if session.get('logged_in') %}
+            <li><a href="/logout">Logout</a></li>
+            {% else %}
+            <li><a href="/login">Login</a></li>
+            <li><a href="/register">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="container" style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
+        <div class="card animate-slide-up" style="max-width: 450px; width: 100%; text-align: center; padding: 3rem;">
+            <h2 class="page-title" style="font-size: 2.5rem; margin-bottom: 0.5rem;">Create Account</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Join CareerAI to track your skills</p>
+            
+            <form action="/register" method="post" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <input type="text" name="name" placeholder="Full Name" required style="width: 100%; padding: 1.2rem; border-radius: 0.8rem; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: var(--text-main); font-size: 1rem; outline: none; transition: border-color 0.3s; box-sizing: border-box;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                <input type="email" name="email" placeholder="Email Address" required style="width: 100%; padding: 1.2rem; border-radius: 0.8rem; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: var(--text-main); font-size: 1rem; outline: none; transition: border-color 0.3s; box-sizing: border-box;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                <input type="password" name="password" placeholder="Choose Password" required style="width: 100%; padding: 1.2rem; border-radius: 0.8rem; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: var(--text-main); font-size: 1rem; outline: none; transition: border-color 0.3s; box-sizing: border-box;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                
+                <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">Register Account</button>
+            </form>
+            
+            <p style="margin-top: 2rem; color: var(--text-muted);">Already have an account? <a href="/login" style="color: var(--primary); text-decoration: none; font-weight: 500;">Login here</a></p>
+        </div>
+    </div>
+</body>
+</html>

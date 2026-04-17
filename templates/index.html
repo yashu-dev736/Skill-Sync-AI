@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+        <nav class="navbar">
+        <a href="/" class="logo">CareerAI</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            {% if session.get('logged_in') %}
+            <li><a href="/logout">Logout</a></li>
+            {% else %}
+            <li><a href="/login">Login</a></li>
+            <li><a href="/register">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="container text-center">
+        <h1 class="page-title animate-slide-up">AI Resume Analyzer</h1>
+        <p class="mb-3 animate-slide-up delay-1" style="color: var(--text-muted); font-size: 1.2rem;">Get ATS Scores, Skill Gaps, and Career Predictions Instantly.</p>
+
+        <div class="card animate-slide-up delay-2 mb-3" style="max-width: 800px; margin-left: auto; margin-right: auto;">
+            <form action="/" method="post" enctype="multipart/form-data">
+                <div class="upload-box" id="drop-zone">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-1">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <h3>Drag & Drop your resume</h3>
+                    <p class="mb-2" style="color: var(--text-muted);">or click to browse (PDF, TXT)</p>
+                    <input type="file" name="resume" id="file-input" style="display: none;" accept=".pdf,.txt">
+                    <button type="button" class="btn mb-1" onclick="document.getElementById('file-input').click()">Select File</button>
+                    <p id="file-name" style="color: var(--success); font-weight: 500;"></p>
+                </div>
+                <div class="mt-2">
+                    <button type="submit" class="btn">Analyze Now</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Navigation Cards -->
+        <h2 class="mb-2 animate-slide-up delay-2" style="font-size: 2rem;">Explore Features</h2>
+        <div class="grid animate-slide-up delay-3">
+            <a href="/resume" style="text-decoration: none; color: inherit;">
+                <div class="card">
+                    <h3 class="card-title">Resume Analyzer</h3>
+                    <p style="color: var(--text-muted);">Extract skills and structure from your resume instantly.</p>
+                </div>
+            </a>
+            <a href="/skill-gap" style="text-decoration: none; color: inherit;">
+                <div class="card">
+                    <h3 class="card-title">Skill Gap Detection</h3>
+                    <p style="color: var(--text-muted);">Compare your skills with modern industry requirements.</p>
+                </div>
+            </a>
+            <a href="/ats" style="text-decoration: none; color: inherit;">
+                <div class="card">
+                    <h3 class="card-title">ATS Score Checker</h3>
+                    <p style="color: var(--text-muted);">See exactly how your resume is parsed by ATS systems.</p>
+                </div>
+            </a>
+            <a href="/career" style="text-decoration: none; color: inherit;">
+                <div class="card">
+                    <h3 class="card-title">Career Prediction</h3>
+                    <p style="color: var(--text-muted);">Discover ideal roles based on your extracted skills.</p>
+                </div>
+            </a>
+            <a href="/interview" style="text-decoration: none; color: inherit;">
+                <div class="card">
+                    <h3 class="card-title">AI Mock Interviews</h3>
+                    <p style="color: var(--text-muted);">Practice answering technical and behavioral questions tailored for you.</p>
+                </div>
+            </a>
+            <a href="/companies" style="text-decoration: none; color: inherit;">
+                <div class="card">
+                    <h3 class="card-title">MNC Requirements</h3>
+                    <p style="color: var(--text-muted);">Explore tech stacks and expected skills for top companies like Amazon & Microsoft.</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // File Upload Handling
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileNameDisplay = document.getElementById('file-name');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); }, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false));
+        ['dragleave', 'drop'].forEach(eventName => dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false));
+
+        dropZone.addEventListener('drop', e => {
+            fileInput.files = e.dataTransfer.files;
+            updateFileName();
+        }, false);
+
+        fileInput.addEventListener('change', updateFileName);
+
+        function updateFileName() {
+            if (fileInput.files.length > 0) {
+                fileNameDisplay.textContent = fileInput.files[0].name;
+            }
+        }
+    </script>
+</body>
+</html>

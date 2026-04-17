@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Gap Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+        <nav class="navbar">
+        <a href="/" class="logo">CareerAI</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            {% if session.get('logged_in') %}
+            <li><a href="/logout">Logout</a></li>
+            {% else %}
+            <li><a href="/login">Login</a></li>
+            <li><a href="/register">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="text-center mb-3">
+            <h1 class="page-title animate-slide-up">Skill Gap Detection</h1>
+            <p class="animate-slide-up delay-1" style="color: var(--text-muted);">Identify <span style="color: var(--danger);">missing skills (Red)</span> and <span style="color: var(--success);">existing skills (Green)</span>.</p>
+        </div>
+
+        <div class="grid">
+            <div class="card animate-slide-up delay-2" style="border: 1px solid rgba(239, 68, 68, 0.3);">
+                <h3 class="card-title" style="color: var(--danger);">Missing Required Skills</h3>
+                <p class="mb-1" style="color: var(--text-muted);">You should learn these skills based on industry trends:</p>
+                <div class="tags-container">
+                    {% for skill in missing_skills %}
+                        <span class="tag danger">{{ skill }}</span>
+                    {% endfor %}
+                    {% if not missing_skills %}
+                        <p style="color: var(--text-muted);">No missing skills!</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card animate-slide-up delay-3" style="border: 1px solid rgba(16, 185, 129, 0.3);">
+                <h3 class="card-title" style="color: var(--success);">Verified Existing Skills</h3>
+                <p class="mb-1" style="color: var(--text-muted);">Your confirmed strengths and capabilities:</p>
+                <div class="tags-container">
+                    {% for skill in present_skills %}
+                        <span class="tag success">{{ skill }}</span>
+                    {% endfor %}
+                    {% if not present_skills %}
+                        <p style="color: var(--text-muted);">No baseline skills verified.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

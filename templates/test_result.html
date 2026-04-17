@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .result-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            border: 4px solid var(--primary);
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+        }
+        .rating-text {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Dynamic Rating Colors */
+        .rating-excellent { color: #10b981; } /* Emerald */
+        .rating-good { color: #3b82f6; }      /* Blue */
+        .rating-average { color: #f59e0b; }   /* Amber */
+        .rating-bad { color: #ef4444; }       /* Red */
+        
+        .badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+        }
+        .badge.verified {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+        .badge.unverified {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">CareerAI</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            {% if session.get('logged_in') %}
+            <li><a href="/logout">Logout</a></li>
+            {% else %}
+            <li><a href="/login">Login</a></li>
+            <li><a href="/register">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="container text-center">
+        <div class="card animate-slide-up" style="max-width: 600px; margin: 2rem auto; padding: 3rem 2rem;">
+            <h1 class="page-title" style="font-size: 1.8rem;">Result Overview</h1>
+            
+            <div class="result-circle">
+                {{ score }}/{{ total }}
+            </div>
+            
+            <div class="rating-text rating-{{ rating|lower }}">
+                Rating: {{ rating }}
+            </div>
+            
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+                Based on your performance across Easy, Medium, and Hard technical questions.
+            </p>
+            
+            {% if status == 'Verified' %}
+                <div class="badge verified">✓ Genuine Skills Verified</div>
+                <p class="mt-2" style="font-size: 0.9rem; color: #10b981;">
+                    Your knowledge strongly aligns with your resume. This verification badge has been attached to your profile.
+                </p>
+            {% else %}
+                <div class="badge unverified">✗ Unverified / Needs Improvement</div>
+                <p class="mt-2" style="font-size: 0.9rem; color: #ef4444;">
+                    Your test score indicates your practical skills may not match the claims on your resume. We recommend brushing up on core concepts.
+                </p>
+            {% endif %}
+            
+            <div style="margin-top: 2rem; display: flex; gap: 15px; justify-content: center;">
+                <a href="/career" class="btn" style="background: transparent; border: 1px solid var(--primary); padding: 10px 20px;">Predict Career</a>
+                <a href="/companies" class="btn" style="padding: 10px 20px;">Check MNC Req.</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

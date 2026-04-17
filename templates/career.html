@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+        <nav class="navbar">
+        <a href="/" class="logo">CareerAI</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            {% if session.get('logged_in') %}
+            <li><a href="/logout">Logout</a></li>
+            {% else %}
+            <li><a href="/login">Login</a></li>
+            <li><a href="/register">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="text-center mb-3">
+            <h1 class="page-title animate-slide-up">Career Predictions</h1>
+            <p class="animate-slide-up delay-1" style="color: var(--text-muted);">Top career alignments based on your
+                extracted skills.</p>
+        </div>
+
+        <div class="grid">
+            {% for career in predictions %}
+            <div class="card animate-slide-up delay-{{ loop.cycle('1', '2', '3', '4') }}">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                    <h3 class="card-title" style="margin: 0;">{{ career.title }}</h3>
+                    <div
+                        style="background: rgba(59, 130, 246, 0.15); padding: 0.5rem 1rem; border-radius: 2rem; border: 1px solid var(--primary); font-weight: 600; color: var(--primary);">
+                        {{ career.match_percentage }}% Match
+                    </div>
+                </div>
+
+                <div class="progress-wrapper mb-2">
+                    <div class="progress-container" style="height: 8px;">
+                        <div class="progress-bar progress-bar-career" style="width: 0%;"
+                            data-width="{{ career.match_percentage }}%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <h4 style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.5rem;">Required Present
+                        Skills</h4>
+                    <div class="tags-container">
+                        {% for skill in career.present %}
+                        <span class="tag success">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div>
+                    <h4 style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.5rem;">Missing Skills to
+                        Learn</h4>
+                    <div class="tags-container">
+                        {% for skill in career.missing %}
+                        <span class="tag danger">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        window.onload = () => {
+            const bars = document.querySelectorAll('.progress-bar-career');
+            setTimeout(() => {
+                bars.forEach(bar => {
+                    bar.style.width = bar.getAttribute('data-width');
+                });
+            }, 300);
+        };
+    </script>
+</body>
+
+</html>
